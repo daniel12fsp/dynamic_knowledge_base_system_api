@@ -21,8 +21,8 @@ describe("TopicService", () => {
 
     const topic = await topicService.create(data);
 
-    expect(topic).toMatchObject(data);
-    expect(topicService.findById(topic.id)).toBeDefined();
+    expect(topic.versions[0]).toMatchObject(data);
+    expect(await topicService.findById(topic.id)).toBeDefined();
   });
 
   it(" should create topic with parentTopicId", async () => {
@@ -46,11 +46,25 @@ describe("TopicService", () => {
     const updateValues = { content: "updated content" };
     const updatedTopic = await topicService.update(topic.id, updateValues);
 
-    expect(updatedTopic.content).toBe(updateValues.content);
+    expect(updatedTopic.versions[0].content).toBe(updateValues.content);
 
     expect(await topicService.getAll()).toEqual([updatedTopic]);
     await topicService.delete(topic.id);
     expect(await topicService.getAll()).toEqual([]);
     expect(topicService.delete(topic.id)).rejects.toThrow(NotFoundEntityError);
+  });
+
+  it("should where each update does not overwrite the existing topic but instead creates a new version", async () => {
+    const data: CreateTopicDTO = {
+      name: "Test Topic",
+      content: "Content of test  0",
+    };
+
+    const topic = await topicService.create(data);
+    expect(topic.version).toBe(1);
+    const updateValues = { content: "updated content 1" };
+    const updatedTopic = await topicService.update(topic.id, updateValues);
+    expect(updatedTopic.versions[0].content).toBe(updateValues.content);
+    expect(updatedTopic.version).toBe(2);
   });
 });

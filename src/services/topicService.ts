@@ -1,10 +1,8 @@
 import { CreateTopicDTO } from "@/dto/CreateTopicDTO";
+import { UpdateTopicDTO } from "@/dto/UpdateTopicDTO";
 import { ParentTopicNotFoundError } from "@/errors/ParentTopicNotFoundError";
-import { Topic } from "@/models/entities/Topic";
-import { UpdateData } from "@/repositories/genericRepository";
+import { TopicFactory } from "@/factory/TopicFactory";
 import { TopicRepository } from "@/repositories/topicRepository";
-import { v4 as uuidv4 } from "uuid";
-
 export class TopicService {
   constructor(private repository: TopicRepository) {}
 
@@ -16,15 +14,13 @@ export class TopicService {
         throw new ParentTopicNotFoundError();
       }
     }
-    const topic: Topic = {
-      id: uuidv4(),
-      name: newTopicDto.name,
-      content: newTopicDto.content,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      version: 1,
-    };
-    return this.repository.insert(topic);
+
+    const newTopic = TopicFactory.createTopic(
+      newTopicDto.name,
+      newTopicDto.content,
+      newTopicDto.parentTopicId,
+    );
+    return this.repository.insert(newTopic);
   }
 
   async findById(id: string) {
@@ -35,13 +31,27 @@ export class TopicService {
     return this.repository.getAll();
   }
 
-  async update(id: string, newValues: UpdateData<Topic>) {
-    // TODO Each update to a topic should create a new version
-    return this.repository.update(id, newValues);
+  async update(id: string, newValues: Partial<UpdateTopicDTO>) {
+    const topic = await this.repository.update(id, newValues);
+
+    const topicWithNewVersion = TopicFactory.createNewVersion(
+      topic,
+      newValues.name,
+      newValues.content,
+    );
+
+    return topicWithNewVersion;
   }
 
   async delete(id: string) {
     // TODO delete resources likend to topic
     return this.repository.delete(id);
+  }
+
+  async getTopicVersion(id: string, version: number) {
+    const topic = await this.repository.findById(id);
+    const latestVersion = topic.versions.find((v) => v.version === version);
+
+    return { topic, latestVersion };
   }
 }

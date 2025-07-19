@@ -1,10 +1,4 @@
-import {
-  IsString,
-  IsNotEmpty,
-  IsOptional,
-  Length,
-  IsPositive,
-} from "class-validator";
+import { IsString, IsNotEmpty, IsOptional, Length } from "class-validator";
 
 export class UpdateTopicDTO {
   @IsString({ message: "Name must be a string" })
@@ -21,8 +15,4 @@ export class UpdateTopicDTO {
   @IsString({ message: "ParentTopicId must be a string" })
   @IsOptional()
   parentTopicId?: string;
-
-  @IsPositive({ message: "Version must be a number" })
-  @IsOptional()
-  version?: number;
 }

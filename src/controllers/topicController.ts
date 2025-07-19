@@ -14,13 +14,15 @@ export class TopicController {
     res: Response<TopicResponseDTO>,
   ) {
     const newTopic = await this.service.create(req.body);
+    const latestVersion = newTopic.versions[0];
+
     const output = new TopicResponseDTO(
       newTopic.id,
-      newTopic.name,
-      newTopic.content,
+      latestVersion.name,
+      latestVersion.content,
       newTopic.createdAt.toISOString(),
       newTopic.updatedAt.toISOString(),
-      newTopic.version,
+      latestVersion.version,
       newTopic.parentTopicId,
     );
     res.status(201).send(output);
@@ -28,18 +30,20 @@ export class TopicController {
 
   async getAll(req: Request<any, any, {}>, res: Response<TopicResponseDTO[]>) {
     const topics = await this.service.getAll();
-    const output = topics.map(
-      (topic) =>
-        new TopicResponseDTO(
-          topic.id,
-          topic.name,
-          topic.content,
-          topic.createdAt.toISOString(),
-          topic.updatedAt.toISOString(),
-          topic.version,
-          topic.parentTopicId,
-        ),
-    );
+
+    const output = topics.map((topic) => {
+      const latestVersion = topic.versions[0];
+
+      return new TopicResponseDTO(
+        topic.id,
+        latestVersion.name,
+        latestVersion.content,
+        topic.createdAt.toISOString(),
+        topic.updatedAt.toISOString(),
+        latestVersion.version,
+        topic.parentTopicId,
+      );
+    });
 
     res.status(200).send(output);
   }
@@ -50,13 +54,15 @@ export class TopicController {
   ) {
     try {
       const topic = await this.service.findById(req.params.id);
+      const latestVersion = topic.versions[0];
+
       const output = new TopicResponseDTO(
         topic.id,
-        topic.name,
-        topic.content,
+        latestVersion.name,
+        latestVersion.content,
         topic.createdAt.toISOString(),
         topic.updatedAt.toISOString(),
-        topic.version,
+        latestVersion.version,
         topic.parentTopicId,
       );
       res.status(200).send(output);
@@ -75,13 +81,14 @@ export class TopicController {
   ) {
     try {
       const topic = await this.service.update(req.params.id, req.body);
+      const latestVersion = topic.versions[0];
       const output = new TopicResponseDTO(
         topic.id,
-        topic.name,
-        topic.content,
+        latestVersion.name,
+        latestVersion.content,
         topic.createdAt.toISOString(),
         topic.updatedAt.toISOString(),
-        topic.version,
+        latestVersion.version,
         topic.parentTopicId,
       );
       res.status(200).send(output);
@@ -98,6 +105,37 @@ export class TopicController {
     try {
       await this.service.delete(req.params.id);
       res.status(200).send();
+    } catch (error) {
+      if (error instanceof NotFoundEntityError) {
+        res.status(404).send();
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  async getTopicVersion(
+    req: Request<{ id: string; version: string }, any, {}>,
+    res: Response,
+  ) {
+    try {
+      const { topic, latestVersion } = await this.service.getTopicVersion(
+        req.params.id,
+        Number(req.params.version),
+      );
+      if (!latestVersion) {
+        return res.status(404).send();
+      }
+      const output = new TopicResponseDTO(
+        topic.id,
+        latestVersion.name,
+        latestVersion.content,
+        topic.createdAt.toISOString(),
+        topic.updatedAt.toISOString(),
+        latestVersion.version,
+        topic.parentTopicId,
+      );
+      res.status(200).send(output);
     } catch (error) {
       if (error instanceof NotFoundEntityError) {
         res.status(404).send();

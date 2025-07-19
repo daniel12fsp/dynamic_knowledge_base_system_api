@@ -1,8 +1,5 @@
 import { CreateUpdateResourceDTO } from "@/dto/CreateResourceDTO";
-import { CreateTopicDTO } from "@/dto/CreateTopicDTO";
-import { ParentTopicNotFoundError } from "@/errors/ParentTopicNotFoundError";
 import { Resource } from "@/models/entities/Resource";
-import { Topic } from "@/models/entities/Topic";
 import { UpdateData } from "@/repositories/genericRepository";
 import { ResourceRepository } from "@/repositories/resourceRepository";
 import { TopicRepository } from "@/repositories/topicRepository";

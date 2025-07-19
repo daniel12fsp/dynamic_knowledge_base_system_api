@@ -24,5 +24,10 @@ export const topicRoutes = (topicController: TopicController) => {
   );
 
   router.delete("/:id", topicController.delete.bind(topicController));
+
+  router.get(
+    "/:id/version/:version",
+    topicController.getTopicVersion.bind(topicController),
+  );
   return router;
 };

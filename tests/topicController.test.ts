@@ -59,13 +59,28 @@ describe("TopicController", () => {
     expect(res.statusCode).toEqual(404);
   });
 
+  it("should return 200 when existent topic has version", async () => {
+    const res = await request(app).get(
+      `/api/topics/${createdTopic.id}/version/1`,
+    );
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.version).toBe(1);
+  });
+
+  it("should return 404 when existent topic has version", async () => {
+    const res = await request(app).get(
+      `/api/topics/${createdTopic.id}/version/3`,
+    );
+    expect(res.statusCode).toEqual(404);
+  });
+
   it("should delete an existing topic and return 200", async () => {
     const res = await request(app).delete(`/api/topics/${createdTopic.id}`);
     expect(res.statusCode).toEqual(200);
   });
 
   it("should return 404 when deleting non-existent topic", async () => {
-    const res = await request(app).delete(`/api/topics/${createdTopic.id}`); // Fixed to use DELETE instead of PUT
+    const res = await request(app).delete(`/api/topics/${createdTopic.id}`);
     expect(res.statusCode).toEqual(404);
   });
 });
