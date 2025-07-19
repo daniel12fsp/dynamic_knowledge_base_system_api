@@ -1,4 +1,5 @@
 import { CreateTopicDTO } from "@/dto/CreateTopicDTO";
+import { NotFoundEntityError } from "@/errors/NotFoundEntityError";
 import { ParentTopicNotFoundError } from "@/errors/ParentTopicNotFoundError";
 import { TopicRepository } from "@/repositories/topicRepository";
 import { TopicService } from "@/services/topicService";
@@ -32,5 +33,24 @@ describe("TopicService", () => {
     };
 
     expect(topicService.create(data)).rejects.toThrow(ParentTopicNotFoundError);
+  });
+
+  it(" should create, update, list, delete, list topics", async () => {
+    const data: CreateTopicDTO = {
+      name: "Test Topic",
+      content: "Content of test topic",
+    };
+
+    const topic = await topicService.create(data);
+
+    const updateValues = { content: "updated content" };
+    const updatedTopic = await topicService.update(topic.id, updateValues);
+
+    expect(updatedTopic.content).toBe(updateValues.content);
+
+    expect(await topicService.getAll()).toEqual([updatedTopic]);
+    await topicService.delete(topic.id);
+    expect(await topicService.getAll()).toEqual([]);
+    expect(topicService.delete(topic.id)).rejects.toThrow(NotFoundEntityError);
   });
 });

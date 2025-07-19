@@ -1,3 +1,4 @@
+import { NotFoundEntityError } from "@/errors/NotFoundEntityError";
 import { Topic } from "@/models/entities/Topic";
 
 export class TopicRepository {
@@ -8,12 +9,32 @@ export class TopicRepository {
     return topic;
   }
 
-  public async find(id: string): Promise<Topic | undefined> {
+  public async findById(id: string): Promise<Topic | undefined> {
     const item = this.database.find((item) => item.id === id);
     if (item) {
       return item;
     } else {
-      throw new Error("Not found");
+      throw new NotFoundEntityError("Topic", id);
     }
+  }
+
+  public async getAll(): Promise<Topic[]> {
+    return this.database;
+  }
+  public async update(
+    id: string,
+    newValues: Partial<Omit<Topic, "id">>,
+  ): Promise<Topic> {
+    let item = await this.findById(id);
+
+    Object.assign(item, newValues);
+    return item;
+  }
+
+  public async delete(id: string): Promise<boolean> {
+    let item = await this.findById(id);
+    let index = this.database.indexOf(item);
+    this.database.splice(index, 1);
+    return true;
   }
 }

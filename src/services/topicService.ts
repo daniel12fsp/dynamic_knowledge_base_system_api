@@ -10,7 +10,7 @@ export class TopicService {
   async create(newTopicDto: CreateTopicDTO) {
     if (newTopicDto.parentTopicId) {
       try {
-        await this.repository.find(newTopicDto.parentTopicId);
+        await this.repository.findById(newTopicDto.parentTopicId);
       } catch (error) {
         throw new ParentTopicNotFoundError();
       }
@@ -27,6 +27,20 @@ export class TopicService {
   }
 
   async findById(id: string) {
-    return this.repository.find(id);
+    return this.repository.findById(id);
+  }
+
+  async getAll() {
+    return this.repository.getAll();
+  }
+
+  async update(id: string, newValues: Partial<Omit<Topic, "id">>) {
+    // TODO Each update to a topic should create a new version
+    return this.repository.update(id, newValues);
+  }
+
+  async delete(id: string) {
+    // TODO delete resources likend to topic
+    return this.repository.delete(id);
   }
 }
