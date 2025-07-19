@@ -1,6 +1,7 @@
 import { CreateTopicDTO } from "@/dto/CreateTopicDTO";
 import { ParentTopicNotFoundError } from "@/errors/ParentTopicNotFoundError";
 import { Topic } from "@/models/entities/Topic";
+import { UpdateData } from "@/repositories/genericRepository";
 import { TopicRepository } from "@/repositories/topicRepository";
 import { v4 as uuidv4 } from "uuid";
 
@@ -34,7 +35,7 @@ export class TopicService {
     return this.repository.getAll();
   }
 
-  async update(id: string, newValues: Partial<Omit<Topic, "id">>) {
+  async update(id: string, newValues: UpdateData<Topic>) {
     // TODO Each update to a topic should create a new version
     return this.repository.update(id, newValues);
   }
