@@ -16,11 +16,20 @@ export class genericRepository<
     return item;
   }
 
-  public async findById(id: string): Promise<T | undefined> {
-    const item = this.database.find((item) => item.id === id);
+  public async find(predicate: (item: T) => boolean): Promise<T | undefined> {
+    const item = this.database.find(predicate);
     if (item) {
       return item;
     } else {
+      throw new NotFoundEntityError(this.entityName, "");
+    }
+  }
+
+  public async findById(id: string): Promise<T> {
+    try {
+      const item = await this.find((item) => item.id === id);
+      return item;
+    } catch (error) {
       throw new NotFoundEntityError(this.entityName, id);
     }
   }
