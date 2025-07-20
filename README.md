@@ -1,5 +1,29 @@
-Auth
+# How to Run
 
-3. Implement an API endpoint that, given a topic ID, retrieves the topic and all its subtopics recursively. The response should include a tree structure representing the hierarchy of topics.
+mv .env.example .env
+npm install
+npm start
 
-4. Implement a custom algorithm to find the shortest path between two topics in the topic hierarchy. This algorithm should not use common graph traversal libraries; it should be written from scratch to assess the candidate's problem-solving skills.
+# How to Run Tests
+
+npm test
+
+# What Has Been Implemented
+
+- Authentication and authorization using JWT (implemented with the Strategy pattern) [](src/permissions/PermissionContext.ts)
+- Endpoints:
+  - POST /api/auth/register
+  - POST /api/auth/login
+  - POST /api/topics
+  - GET /api/topics
+  - GET /api/topics/:id
+  - PUT /api/topics/:id
+  - DELETE /api/topics/:id
+  - GET /api/topics/:id/version/:version (creates a new version when a topic is updated)
+- Integration testing
+- Unit testing
+
+# Missing Implementation
+
+- Retrieve a topic and all its subtopics recursively, given a topic ID.
+- Implement a custom algorithm to find the shortest path between two topics in the topic hierarchy.

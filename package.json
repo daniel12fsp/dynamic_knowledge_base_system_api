@@ -1,9 +1,6 @@
 {
   "name": "dynamic_knowledge_base_system_api",
   "version": "1.0.0",
-  "engines": {
-    "node": "<=23"
-  },
   "scripts": {
     "test": "jest",
     "start": "ts-node src/index.ts",
